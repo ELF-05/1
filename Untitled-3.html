@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Station Dashboard - Phurit Kitikhunniti CE6921</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen bg-[#0a101d] text-slate-100 antialiased">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-20 border-b border-slate-800 bg-[#0d1526]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 text-lg text-sky-400">
+          ❄
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-white sm:text-base">
+            North Pole Station Dashboard - Phurit Kitikhunniti CE6921
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Live Arctic Temperature &amp; Humidity Monitor
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          Connected
+        </span>
+        <button
+          id="refreshBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 active:scale-[0.99]"
+        >
+          <span>↻</span>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-5 px-5 py-6">
+    <!-- Top 2 Metric Cards -->
+    <section class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <!-- Arctic Temperature -->
+      <div class="flex items-center justify-between rounded-2xl border border-slate-800/90 bg-[#111b2e] p-5 shadow-sm">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            ARCTIC TEMPERATURE
+          </div>
+          <div id="tempValue" class="mt-2 text-3xl font-bold tracking-tight text-sky-400 sm:text-4xl">
+            14.0 <span class="text-xl font-semibold text-sky-300">°C</span>
+          </div>
+          <div class="mt-2.5 flex items-center gap-1.5 text-xs text-amber-300/95">
+            <span>☀</span>
+            <span>Unusually Mild Arctic Climate</span>
+          </div>
+        </div>
+
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V5a2 2 0 10-4 0v9.76a4 4 0 104 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Polar Humidity -->
+      <div class="flex items-center justify-between rounded-2xl border border-slate-800/90 bg-[#111b2e] p-5 shadow-sm">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            POLAR HUMIDITY
+          </div>
+          <div id="humValue" class="mt-2 text-3xl font-bold tracking-tight text-slate-300 sm:text-4xl">
+            -- <span class="text-xl font-semibold text-sky-400">%</span>
+          </div>
+          <div id="humStatus" class="mt-2.5 text-xs text-slate-400">
+            Waiting for data...
+          </div>
+        </div>
+
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c-4.2 5.1-7 8.45-7 11.75a7 7 0 0014 0c0-3.3-2.8-6.65-7-11.75z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle 2 Trend Charts -->
+    <section class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <!-- Temperature Trend -->
+      <div class="rounded-2xl border border-slate-800/90 bg-[#111b2e] p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">Temperature Trend (°C)</h2>
+          <span class="text-[11px] text-slate-400">Arctic Sub-Zero Scale</span>
+        </div>
+        <div class="h-64">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Humidity Trend -->
+      <div class="rounded-2xl border border-slate-800/90 bg-[#111b2e] p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">Humidity Trend (%)</h2>
+          <span class="text-[11px] text-slate-400">Over Time</span>
+        </div>
+        <div class="h-64">
+          <canvas id="humChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Historical Records Table -->
+    <section class="rounded-2xl border border-slate-800/90 bg-[#111b2e] p-5 shadow-sm">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Historical Records</h2>
+        <span id="entriesBadge" class="rounded-md border border-slate-700 bg-slate-800/90 px-2.5 py-0.5 text-xs font-medium text-slate-300">
+          0 entries
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="py-3 pr-4">TIMESTAMP / ROW</th>
+              <th class="py-3 px-4">TEMPERATURE (°C)</th>
+              <th class="py-3 pl-4">HUMIDITY (%)</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const recordsData = [
+      { ts: '"15/9/2026"', temp: 15.0, hum: null },
+      { ts: '"15/9/2026"', temp: 15.0, hum: null },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 24.0 },
+      { ts: '"15/9/2026"', temp: 15.0, hum: null },
+      { ts: '"15/9/2026"', temp: 15.0, hum: null },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 24.0 },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 24.0 },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 24.0 },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 24.0 },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 7.0 },
+      { ts: '"15/9/2026"', temp: 15.0, hum: 0.0 },
+      { ts: '"15/9/2026"', temp: 17.0, hum: 9.0 },
+      { ts: '"15/9/2026"', temp: 14.0, hum: null },
+      { ts: '"18/9/2026"', temp: 13.5, hum: null },
+      { ts: '"18/9/2026"', temp: 21.0, hum: null },
+      { ts: '"22/9/2026"', temp: 15.5, hum: null },
+      { ts: '"1/10/2026"', temp: 10.5, hum: null },
+      { ts: '"2/10/2026"', temp: 11.0, hum: null },
+      { ts: '"7/10/2026"', temp: 14.5, hum: null },
+      { ts: '"19/10/2026"', temp: 14.0, hum: null },
+      { ts: '"19/10/2026"', temp: 14.0, hum: null }
+    ];
+
+    let tempChartInstance = null;
+    let humChartInstance = null;
+
+    function formatTemp(val) {
+      return val === null || val === undefined || Number.isNaN(val) ? "-- °C" : `${Number(val).toFixed(1)} °C`;
+    }
+
+    function formatHum(val) {
+      return val === null || val === undefined || Number.isNaN(val) ? "-- %" : `${Number(val).toFixed(1)} %`;
+    }
+
+    function renderAll(data) {
+      const latest = data[data.length - 1] || {};
+      document.getElementById("entriesBadge").textContent = `${data.length} entries`;
+
+      const latestTempNum = latest.temp !== null && latest.temp !== undefined ? Number(latest.temp).toFixed(1) : "--";
+      document.getElementById("tempValue").innerHTML =
+        `${latestTempNum} <span class="text-xl font-semibold text-sky-300">°C</span>`;
+
+      if (latest.hum !== null && latest.hum !== undefined) {
+        document.getElementById("humValue").innerHTML =
+          `${Number(latest.hum).toFixed(1)} <span class="text-xl font-semibold text-sky-400">%</span>`;
+        document.getElementById("humStatus").textContent = "Latest sensor reading";
+      } else {
+        document.getElementById("humValue").innerHTML =
+          `-- <span class="text-xl font-semibold text-sky-400">%</span>`;
+        document.getElementById("humStatus").textContent = "Waiting for data...";
+      }
+
+      const tbody = document.getElementById("recordsTableBody");
+      tbody.innerHTML = data
+        .map(
+          (row) => `
+            <tr class="transition hover:bg-slate-800/35">
+              <td class="py-2.5 pr-4 font-mono text-xs text-slate-300">${row.ts}</td>
+              <td class="py-2.5 px-4 font-semibold text-amber-400">${formatTemp(row.temp)}</td>
+              <td class="py-2.5 pl-4 font-semibold text-sky-400">${formatHum(row.hum)}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const labels = data.map((d) => d.ts);
+      const temps = data.map((d) => d.temp);
+      const hums = data.map((d) => d.hum);
+
+      if (tempChartInstance) tempChartInstance.destroy();
+      if (humChartInstance) humChartInstance.destroy();
+
+      tempChartInstance = new Chart(document.getElementById("tempChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Temperature (°C)",
+              data: temps,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56, 189, 248, 0.22)",
+              borderWidth: 2,
+              fill: true,
+              tension: 0.15,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: "#38bdf8"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              min: -60,
+              max: 20,
+              ticks: { stepSize: 10, color: "#94a3b8", font: { size: 10 } },
+              grid: { color: "rgba(148, 163, 184, 0.12)" }
+            },
+            x: {
+              ticks: {
+                color: "#94a3b8",
+                font: { size: 9 },
+                maxRotation: 55,
+                minRotation: 45,
+                autoSkip: false
+              },
+              grid: { color: "rgba(148, 163, 184, 0.06)" }
+            }
+          }
+        }
+      });
+
+      humChartInstance = new Chart(document.getElementById("humChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Humidity (%)",
+              data: hums,
+              borderColor: "#60a5fa",
+              backgroundColor: "rgba(96, 165, 250, 0.24)",
+              borderWidth: 2,
+              fill: true,
+              spanGaps: false,
+              tension: 0.15,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: "#60a5fa"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 10, color: "#94a3b8", font: { size: 10 } },
+              grid: { color: "rgba(148, 163, 184, 0.12)" }
+            },
+            x: {
+              ticks: {
+                color: "#94a3b8",
+                font: { size: 9 },
+                maxRotation: 55,
+                minRotation: 45,
+                autoSkip: false
+              },
+              grid: { color: "rgba(148, 163, 184, 0.06)" }
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => renderAll(recordsData));
+    renderAll(recordsData);
+  </script>
+</body>
+</html>
